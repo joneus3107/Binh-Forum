@@ -1,6 +1,8 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit"
 import apiService from "../../app/apiService"
 import { uploadImage } from "../../utils/cloundinary"
+import { POST_LIMIT } from "../../constants/post"
+import { likePost, unlikePost } from "../like/likeSlice"
 
 const initialState = {
 	isLoading: false,
@@ -38,7 +40,7 @@ export const createPost = createAsyncThunk("post/createPost",
 )
 
 export const getPostList = createAsyncThunk("post/getPostList",
-	async ({ id, page = 1, limit = 2, profileOnly = true }, { rejectWithValue }) => {
+	async ({ id, page = 1, limit = POST_LIMIT, profileOnly = true }, { rejectWithValue }) => {
 		try {
 			if(!profileOnly) throw new Error('Chức năng đang xây dựng')
 
@@ -49,6 +51,7 @@ export const getPostList = createAsyncThunk("post/getPostList",
 				_sort: "createdAt",
 				_order: "desc",
 				_expand: "user",
+				_embed: "likes"
 			}
 
 			const response = await apiService.get("/posts", { params })
@@ -120,6 +123,23 @@ const postSlice = createSlice({
 				state.isLoading = false
 				state.error = action.payload ?? action.error.message
 			})
+			// Like actions
+			.addCase(likePost.fulfilled, (state, action) => {
+				const { postId, like } = action.payload
+				const post = state.postsById[postId]
+				if (!post) return
+
+				post.likes ??= []
+				if (!post.likes.some((l) => l.id === like.id)) post.likes.push(like)
+			})
+		.addCase(unlikePost.fulfilled, (state, action) => {
+			const { postId, userId } = action.payload
+			const likeId = `${postId}-${userId}`
+			const post = state.postsById[postId]
+			if (!post) return
+			
+			post.likes = (post.likes ?? []).filter((l) => l.id !== likeId)
+		})
 	}
 })
 
