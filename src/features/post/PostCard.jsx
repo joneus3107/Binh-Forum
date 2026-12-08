@@ -18,7 +18,7 @@ function PostCard({ data }) {
 	const { user } = useAuth()
 	const [openDialog, setOpenDialog] = useState(false)
 	const [expandComment, setExpandComment] = useState(true)
-	const { content: postContent, createdAt: postCreatedAt, image: postImage, user: author, id: postId, likes } = data
+	const { content: postContent, createdAt: postCreatedAt, image: postImage, user: author, id: postId, likes, comments } = data
 	const isLikePending = useSelector(state => state.like.pendingPostIds.includes(postId))
 	const isOwner = useIsOwner(author.id)
 	const dispatch = useDispatch()
@@ -118,7 +118,7 @@ function PostCard({ data }) {
 			<Collapse in={expandComment} timeout="auto" unmountOnExit>
 				<CardContent>
 					<Stack spacing={3}>
-						<CommentList postId={postId}/>
+						<CommentList comments={comments}/>
 						<CommentForm postId={postId}/>
 					</Stack>
 				</CardContent>

@@ -3,6 +3,7 @@ import apiService from "../../app/apiService"
 import { uploadImage } from "../../utils/cloundinary"
 import { POST_LIMIT } from "../../constants/post"
 import { likePost, unlikePost } from "../like/likeSlice"
+import { createComment } from "../comment/commentSlice"
 
 const initialState = {
 	isLoading: false,
@@ -51,7 +52,7 @@ export const getPostList = createAsyncThunk("post/getPostList",
 				_sort: "createdAt",
 				_order: "desc",
 				_expand: "user",
-				_embed: "likes"
+				_embed: ["likes", "comments"]
 			}
 
 			const response = await apiService.get("/posts", { params })
@@ -139,6 +140,14 @@ const postSlice = createSlice({
 			if (!post) return
 			
 			post.likes = (post.likes ?? []).filter((l) => l.id !== likeId)
+		})
+		.addCase(createComment.fulfilled, (state, action) => {
+			const { postId, comment } = action.payload
+			const post = state.postsById[postId]
+			if (!post) return
+
+			post.comments ??= []
+			if (!post.comments.some((l) => l.id === comment.id)) post.comments.push(comment)
 		})
 	}
 })
