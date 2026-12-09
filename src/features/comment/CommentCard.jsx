@@ -1,6 +1,6 @@
 import { useId, useState } from "react"
 import {
-	Avatar, Box, IconButton, ListItemIcon, ListItemText,
+	Avatar, Box, IconButton, lighten, ListItemIcon, ListItemText,
 	Menu, MenuItem, Stack, Typography,
 } from "@mui/material"
 import MoreVertIcon from '@mui/icons-material/MoreVert';
@@ -31,14 +31,14 @@ function CommentCard({ comment }) {
 			<Avatar alt={name} src={avatarUrl} />
 
 			<Box
-				sx={{
-					bgcolor: "action.hover",
+				sx={theme => ({
+					bgcolor: isOwner?lighten(theme.palette.primary.main, 0.9):"action.hover",
 					borderRadius: 2,
 					px: 2,
 					py: 1,
 					minWidth: 0,
 					flex: 1,
-				}}
+				})}
 			>
 				<Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "flex-start" }}>
 					<Stack

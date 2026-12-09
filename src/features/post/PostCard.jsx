@@ -65,7 +65,7 @@ function PostCard({ data }) {
 				}}
 			/>
 			<CardContent>
-				<Typography>{ postContent }</Typography>
+				<Typography sx={{ whiteSpace: "pre-line", overflowWrap: "anywhere" }}>{ postContent }</Typography>
 			</CardContent>
 			{postImage && (
 				<>
